@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block conteudo %}
+<h2>Nova cliente</h2>
+<form method="post" class="card">
+<label>Nome</label><input name="nome" required>
+<label>WhatsApp (com DDD)</label><input name="telefone" inputmode="tel" placeholder="11 91234-5678">
+<label>Observações</label><textarea name="obs" rows="2"></textarea>
+<button class="btn" style="margin-top:12px">Salvar</button></form>
+<h2>Clientes ({{ lista|length }})</h2>
+{% for c in lista %}<div class="card"><b>{{ c.nome }}</b> <span class="muted">{{ c.telefone }}</span>
+{% if c.obs %}<div class="muted">{{ c.obs }}</div>{% endif %}
+<a class="btn cinza" href="{{ url_for('agendar', cliente_id=c.id) }}">Marcar horário</a></div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block conteudo %}
+<h2>Marcar horário</h2>
+{% if not clientes %}<p>Cadastre uma <a href="{{ url_for('clientes') }}">cliente</a> primeiro.</p>{% else %}
+<form method="post" class="card">
+<label>Cliente</label><select name="cliente_id">{% for c in clientes %}<option value="{{ c.id }}" {{ 'selected' if c.id==cliente_id }}>{{ c.nome }}</option>{% endfor %}</select>
+<label>Serviço</label><select name="servico_id">{% for s in servicos %}<option value="{{ s.id }}">{{ s.nome }} ({{ s.duracao_min//60 }}h{{ '%02d'|format(s.duracao_min%60) if s.duracao_min%60 }})</option>{% endfor %}</select>
+<label>Data</label><input type="date" name="data" value="{{ hoje }}" required>
+<label>Hora</label><input type="time" name="hora" value="09:00" required>
+<button class="btn" style="margin-top:14px">Marcar</button></form>{% endif %}
+{% endblock %}

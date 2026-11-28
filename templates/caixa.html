@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block conteudo %}
+<h2>💵 Caixa</h2>
+<div class="card hoje">
+<div class="muted">Hoje ({{ hoje[8:] }}/{{ hoje[5:7] }})</div>
+<div class="saldo {{ 'neg' if dia.saldo < 0 }}">{{ dia.saldo|brl }}</div>
+<div class="muted">entrou {{ dia.entradas|brl }} · saiu {{ dia.saidas|brl }}</div>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<a class="btn cinza" href="{{ url_for('caixa', mes=anterior) }}">‹</a>
+<b>{{ mes[5:] }}/{{ mes[:4] }}</b>
+<a class="btn cinza" href="{{ url_for('caixa', mes=proximo) }}">›</a></div>
+<div class="muted" style="margin-top:8px">Saldo do mês</div>
+<div class="saldo {{ 'neg' if tot_mes.saldo < 0 }}">{{ tot_mes.saldo|brl }}</div>
+<div class="muted">entrou {{ tot_mes.entradas|brl }} · saiu {{ tot_mes.saidas|brl }}</div>
+{% for f in por_forma %}<div class="muted">{{ f.forma }}: {{ f.total|brl }}</div>{% endfor %}
+</div>
+
+{% if a_receber %}
+<h2>⏳ Feitos e ainda não pagos</h2>
+{% for a in a_receber %}<div class="card">
+<b>{{ a.cliente }}</b> · {{ a.servico }} · {{ a.preco|brl }}
+<div class="muted">{{ fmt_data(a.inicio) }}</div>
+<form method="post" action="{{ url_for('marcar_pago', id=a.id) }}">
+<select name="forma" class="forma">{% for f in formas %}<option>{{ f }}</option>{% endfor %}</select>
+<button class="btn">Recebi</button></form></div>{% endfor %}
+{% endif %}
+
+<h2>Registrar</h2>
+<form method="post" action="{{ url_for('caixa_novo') }}" class="card">
+<label>Tipo</label>
+<select name="tipo"><option value="entrada">Entrada (recebi)</option><option value="saida">Saída (gastei)</option></select>
+<label>Descrição</label><input name="descricao" placeholder="Ex.: cola de cílios, aluguel, gorjeta">
+<label>Valor (R$)</label><input name="valor" required inputmode="decimal" placeholder="50,00">
+<label>Forma</label>
+<select name="forma"><option value="">-</option>{% for f in formas %}<option>{{ f }}</option>{% endfor %}</select>
+<label>Data</label><input type="date" name="data" value="{{ hoje }}">
+<button class="btn" style="margin-top:12px">Salvar</button></form>
+
+<h2>Movimentos do mês</h2>
+{% for l in lista %}<div class="card" style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+<div><b>{{ l.descricao }}</b>
+<div class="muted">{{ l.data[8:] }}/{{ l.data[5:7] }}{% if l.forma %} · {{ l.forma }}{% endif %}</div></div>
+<div style="text-align:right"><b class="{{ 'neg' if l.tipo == 'saida' else 'pos' }}">{{ '-' if l.tipo == 'saida' }}{{ l.valor|brl }}</b>
+<form class="linha" method="post" action="{{ url_for('caixa_apagar', id=l.id) }}" onsubmit="return confirm('Apagar este lançamento?')"><button class="btn cinza" style="padding:3px 8px">✕</button></form></div>
+</div>{% else %}<p class="muted">Nada registrado neste mês.</p>{% endfor %}
+{% endblock %}

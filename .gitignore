@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.db
+*.pyc
+*.bak*
+chave_secreta.txt
+config_pix.py

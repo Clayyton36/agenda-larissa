@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block conteudo %}
+<h2>Serviços</h2>
+{% for s in lista %}<form method="post" class="card"><input type="hidden" name="id" value="{{ s.id }}">
+<label>Nome</label><input name="nome" value="{{ s.nome }}">
+<label>Preço (R$)</label><input name="preco" value="{{ s.preco }}" inputmode="decimal">
+<label>Duração (minutos)</label><input name="duracao_min" value="{{ s.duracao_min }}" inputmode="numeric">
+<button class="btn" style="margin-top:12px">Salvar</button></form>{% endfor %}
+<h2>Novo serviço</h2>
+<form method="post" class="card"><label>Nome</label><input name="nome" required>
+<label>Preço (R$)</label><input name="preco" required inputmode="decimal">
+<label>Duração (minutos)</label><input name="duracao_min" required inputmode="numeric">
+<button class="btn" style="margin-top:12px">Adicionar</button></form>
+{% endblock %}

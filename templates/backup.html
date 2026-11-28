@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block conteudo %}
+<h2>💾 Backup dos dados</h2>
+<div class="card">
+<p class="muted">O app guarda sozinho uma cópia por dia (as últimas 14) na pasta <b>backups</b>, dentro da pasta do app. Para ter uma cópia fora do notebook, baixe o arquivo e guarde no Google Drive ou mande para o seu WhatsApp.</p>
+<a class="btn" href="{{ url_for('backup_baixar') }}">⬇ Baixar cópia dos dados</a>
+<form class="linha" method="post" action="{{ url_for('backup_manual') }}"><button class="btn cinza">Fazer cópia agora</button></form>
+</div>
+{% if lista %}
+<h2>Últimas cópias</h2>
+{% for nome, quando, kb in lista %}<div class="card"><b>{{ quando }}</b><div class="muted">{{ nome }} · {{ kb }} KB</div></div>{% endfor %}
+{% endif %}
+<details class="card"><summary><b>Como restaurar uma cópia</b></summary>
+<p class="muted">1. Pare o app (Ctrl+C no terminal).<br>2. Copie o arquivo da cópia que você quer para a pasta do app com o nome <b>agenda.db</b>, trocando o atual.<br>3. Rode o app de novo.</p></details>
+{% endblock %}

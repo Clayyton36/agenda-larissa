@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block conteudo %}
+<h2>💰 Cobrar no Pix</h2>
+{% if avulso %}<div class="card">
+<b>Valor avulso · {{ avulso|brl }}</b>
+<div class="qr">{{ qr_avulso|safe }}</div>
+<label>Pix copia e cola</label>
+<input id="avulso" readonly value="{{ codigo_avulso }}" onclick="this.select()">
+<button class="btn" onclick="copiar('avulso')">Copiar código</button></div>
+{% endif %}
+{% for s in itens %}<div class="card">
+<b>{{ s.nome }} · {{ s.preco|brl }}</b>
+<div class="qr">{{ s.qr|safe }}</div>
+<label>Pix copia e cola</label>
+<input id="cod{{ s.id }}" readonly value="{{ s.codigo }}" onclick="this.select()">
+<button class="btn" onclick="copiar('cod{{ s.id }}')">Copiar código</button></div>
+{% endfor %}
+<h2>Outro valor</h2>
+<form method="get" class="card">
+<label>Valor (R$)</label>
+<input name="valor" inputmode="decimal" placeholder="50,00">
+<button class="btn" style="margin-top:12px">Gerar QR</button></form>
+<div class="card muted">A cliente aponta a câmera do app do banco para o QR, ou você manda o código copia e cola no WhatsApp. O dinheiro cai na conta da chave <b>{{ chave }}</b>.</div>
+<script>
+function copiar(id){
+  var e=document.getElementById(id);
+  e.select();e.setSelectionRange(0,99999);
+  if(navigator.clipboard){navigator.clipboard.writeText(e.value);}else{document.execCommand("copy");}
+  alert("Código Pix copiado! É só colar no WhatsApp da cliente.");
+}
+</script>
+{% endblock %}

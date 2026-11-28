@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ nome_negocio }}</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#fdf2f6;color:#222}
+.caixa{max-width:380px;margin:12vh auto 0;padding:0 16px}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 1px 4px #0002}
+h1{color:#c2185b;font-size:1.4rem;margin:0 0 6px}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:1rem}
+button{width:100%;margin-top:18px;border:0;border-radius:8px;padding:13px;font-size:1rem;background:#c2185b;color:#fff;cursor:pointer}
+.aviso{background:#fff3cd;padding:10px;border-radius:8px;margin:12px 0}
+.muted{color:#6b6b6b;font-size:.9rem}
+</style></head><body><div class="caixa"><div class="card">
+<h1>💅 {{ nome_negocio }}</h1>
+{% for m in get_flashed_messages() %}<div class="aviso">{{ m }}</div>{% endfor %}
+{% if primeiro %}
+<p class="muted">Primeiro acesso: crie a senha que você vai usar para entrar.</p>
+<form method="post" action="{{ url_for('primeiro_acesso') }}">
+<label>Nova senha (mínimo 6 caracteres)</label><input type="password" name="senha" required minlength="6" autocomplete="new-password" autofocus>
+<label>Repita a senha</label><input type="password" name="senha2" required minlength="6" autocomplete="new-password">
+<button>Criar senha e entrar</button></form>
+{% else %}
+<form method="post" action="{{ url_for('login') }}">
+<input type="hidden" name="next" value="{{ prox }}">
+<label>Senha</label><input type="password" name="senha" required autocomplete="current-password" autofocus>
+<button>Entrar</button></form>
+{% endif %}
+</div></div></body></html>

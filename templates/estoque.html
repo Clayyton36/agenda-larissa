@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% block conteudo %}
+<h2>📦 Estoque</h2>
+
+{% if acabando %}
+<div class="aviso">⚠️ <b>Acabando:</b>
+{% for i in acabando %}{{ i.nome }} ({{ i.quantidade|qtd }} {{ i.unidade }}){{ ", " if not loop.last }}{% endfor %}
+</div>
+{% endif %}
+
+{% for i in itens %}
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<div><b>{{ i.nome }}</b>
+<div class="muted">mínimo: {{ i.minimo|qtd }} {{ i.unidade }}</div></div>
+<div style="text-align:right;white-space:nowrap">
+<span class="qtdnum {{ 'neg' if i.quantidade <= i.minimo }}">{{ i.quantidade|qtd }}</span> <span class="muted">{{ i.unidade }}</span>
+<form class="linha" method="post" action="{{ url_for('insumo_apagar', id=i.id) }}" onsubmit="return confirm('Apagar {{ i.nome }} do estoque?')"><button class="btn cinza" style="padding:3px 8px">✕</button></form>
+</div></div>
+<form class="est" method="post" action="{{ url_for('estoque_entrada', id=i.id) }}">
+<input class="mini" name="quantidade" required inputmode="decimal" placeholder="Qtd">
+<input class="mini" name="valor" inputmode="decimal" placeholder="R$ (opc.)">
+<select name="forma" class="forma">{% for f in formas %}<option>{{ f }}</option>{% endfor %}</select>
+<button class="btn">Comprei</button></form>
+<form class="est" method="post" action="{{ url_for('estoque_saida', id=i.id) }}">
+<input class="mini" name="quantidade" required inputmode="decimal" placeholder="Qtd">
+<input class="obs" name="obs" placeholder="Motivo (opcional)">
+<button class="btn cinza">Usei/perdi</button></form>
+<details class="muted" style="margin-top:6px"><summary>Alterar mínimo</summary>
+<form class="est" method="post" action="{{ url_for('estoque_minimo', id=i.id) }}">
+<input class="mini" name="minimo" required inputmode="decimal" value="{{ i.minimo|qtd }}">
+<button class="btn cinza">Salvar mínimo</button></form></details>
+</div>
+{% else %}
+<p class="muted">Nenhum insumo cadastrado ainda.</p>
+{% endfor %}
+
+<h2>Cadastrar insumo</h2>
+<form method="post" action="{{ url_for('insumo_novo') }}" class="card">
+<label>Nome</label><input name="nome" required placeholder="Ex.: cola, fios, pinça, removedor">
+<label>Unidade</label><input name="unidade" value="un" placeholder="un, cx, pct, ml">
+<label>Quantidade que já tem (opcional)</label><input name="quantidade" inputmode="decimal" placeholder="0">
+<label>Avisar quando chegar em (mínimo)</label><input name="minimo" inputmode="decimal" value="1">
+<button class="btn" style="margin-top:12px">Cadastrar</button></form>
+
+{% if movs %}
+<h2>Últimas movimentações</h2>
+{% for m in movs %}<div class="card" style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+<div><b>{{ m.nome }}</b>
+<div class="muted">{{ m.data[8:] }}/{{ m.data[5:7] }}{% if m.obs %} · {{ m.obs }}{% endif %}{% if m.lancamento_id %} · no caixa{% endif %}</div></div>
+<b class="{{ 'neg' if m.tipo == 'saida' else 'pos' }}">{{ '-' if m.tipo == 'saida' else '+' }}{{ m.quantidade|qtd }} {{ m.unidade }}</b>
+</div>{% endfor %}
+{% endif %}
+{% endblock %}

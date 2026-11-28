@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block conteudo %}
+{% if lembretes %}
+<h2>🔔 Hora de chamar pra manutenção</h2>
+{% for l in lembretes %}<div class="card">
+<b>{{ l.nome }}</b><div class="muted">último atendimento há {{ l.dias }} dias</div>
+{% if l.wa %}<a class="btn wa" href="{{ l.wa }}" target="_blank">Chamar no WhatsApp</a>{% endif %}
+<a class="btn cinza" href="{{ url_for('agendar', cliente_id=l.id) }}">Marcar horário</a></div>{% endfor %}
+{% endif %}
+<h2>📅 Próximos horários</h2>
+{% for a in itens %}<div class="card {{ 'hoje' if a.dia }}">
+<b>{{ a.cliente }}</b> · {{ a.servico }} · {{ a.preco|brl }}
+<div class="muted">{{ fmt_data(a.inicio) }} até {{ a.fim[11:] }}{% if a.dia %} · <b>HOJE</b>{% endif %}</div>
+{% if a.wa %}<a class="btn wa" href="{{ a.wa }}" target="_blank">Confirmar no WhatsApp</a>{% else %}<span class="muted">sem telefone</span>{% endif %}
+<a class="btn" href="{{ url_for('pix', valor='%.2f'|format(a.preco)) }}">Cobrar Pix</a>
+<form class="linha" method="post" action="{{ url_for('marcar_pago', id=a.id) }}"><select name="forma" class="forma">{% for f in formas %}<option>{{ f }}</option>{% endfor %}</select><button class="btn">Recebi</button></form>
+<form class="linha" method="post" action="{{ url_for('mudar_status', id=a.id, acao='feito') }}"><button class="btn cinza">Feito (sem cobrar)</button></form>
+<form class="linha" method="post" action="{{ url_for('mudar_status', id=a.id, acao='cancelado') }}"><button class="btn cinza">Cancelar</button></form>
+</div>{% else %}<p class="muted">Nenhum horário marcado ainda.</p>{% endfor %}
+{% endblock %}
